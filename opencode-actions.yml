@@ -12,7 +12,9 @@ bot:
   name: opencode
   # The mentions that wake the bot. `@opencode` and `@bot` are enough to type;
   # the app slug is there because GitHub autocompletes it.
-  aliases: ["@bot", "opencode-actions-bot"]
+  # Every way anyone has addressed it. `@opencode-bot` is what reads naturally,
+  # so it is here rather than being guessed at from the app slug.
+  aliases: ["@bot", "@opencode-bot", "opencode-actions-bot", "opencode-actions-bot-new", "@oc"]
   emoji: 🤖
   # Deliberately absent. The base is the repository's own default branch, read
   # from GitHub: pinning `main` here made every repository whose default is
