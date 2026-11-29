@@ -14,7 +14,11 @@ bot:
   # the app slug is there because GitHub autocompletes it.
   aliases: ["@bot", "opencode-actions-bot"]
   emoji: 🤖
-  base_branch: main
+  # Deliberately absent. The base is the repository's own default branch, read
+  # from GitHub: pinning `main` here made every repository whose default is
+  # `master` fail with a 404 on a ref that does not exist. Set it only when a
+  # repository should always branch from something other than its default.
+  # base_branch: main
   write: true
   protected_branches: [main, master, "release/*"]
   # An issue becomes a branch under this prefix, separate from autofix's own.
