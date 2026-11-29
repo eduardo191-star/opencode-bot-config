@@ -43,12 +43,17 @@ bot:
     read_secrets: deny
 
   model:
-    id: free-pi/glm-5.3-flash
-    reasoning: medium
+    # The free-pi plugin maps reasoning levels to model variants, so the
+    # effective model string is "provider/model#variant".
+    id: free-pi/deepseek-v4.1-flash#max
+    reasoning: max
     tasks:
-      review: free-pi/glm-5.3-flash
-      autofix: free-pi/glm-5.3-flash
-      issues: free-pi/glm-5.3-flash
+      review: free-pi/deepseek-v4.1-flash#max
+      autofix: free-pi/deepseek-v4.1-flash#max
+      issues: free-pi/deepseek-v4.1-flash#max
+      commands: free-pi/deepseek-v4.1-flash#max
+      describe: free-pi/deepseek-v4.1-flash#max
+      implement: free-pi/deepseek-v4.1-flash#max
 
   review:
     # Default: post comments with ```suggestion blocks the author accepts.
@@ -110,6 +115,9 @@ bot:
 
 # Forwarded verbatim to OPENCODE_CONFIG_CONTENT.
 opencode:
+  plugins:
+    - "@eduardo191labs/opencode-free-pi@latest"
+
   update: disable
   share: disabled
   snapshots: true
