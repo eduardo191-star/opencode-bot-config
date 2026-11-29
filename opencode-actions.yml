@@ -56,7 +56,10 @@ bot:
     merge_protected: allow
     # The bot never touches repository settings; nothing would call this.
     manage_repository: deny
-    edit_workflows: deny
+    # The bot repairs failing workflows, so it has to be able to edit them.
+    edit_workflows: allow
+    # The agent runs the project's tests, installs dependencies and inspects git
+    # state. `ask` would be useless in CI: nobody answers a prompt.
     run_commands: allow
     read_secrets: deny
 
