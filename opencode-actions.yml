@@ -15,6 +15,13 @@ bot:
   # Every way anyone has addressed it. `@opencode-bot` is what reads naturally,
   # so it is here rather than being guessed at from the app slug.
   aliases: ["@bot", "@opencode-bot", "opencode-actions-bot", "opencode-actions-bot-new", "@oc"]
+  # Implementation runs as the built-in coding agent: it is the one with the full
+  # tool set for reading, editing and running the project's checks, and a
+  # repository behaves the same way here as under normal OpenCode. Review keeps
+  # its own agent, because a reviewer must not be able to write.
+  task_agents:
+    implement: build
+    autofix: build
   emoji: 🤖
   # Deliberately absent. The base is the repository's own default branch, read
   # from GitHub: pinning `main` here made every repository whose default is
