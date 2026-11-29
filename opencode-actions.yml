@@ -1,0 +1,166 @@
+# Configuration for the opencode-actions bot.
+#
+# Two layers:
+#   bot      — GitHub behaviour: features, permissions, models, review rules.
+#   opencode — forwarded verbatim to OpenCode; every upstream option works.
+#
+# Schema: https://github.com/eduardo191-star/opencode-actions/blob/main/schemas/opencode-actions.schema.json
+
+version: 1
+
+bot:
+  name: opencode
+  emoji: 🤖
+  base_branch: main
+  write: true
+  protected_branches: [main, master, "release/*"]
+
+  features:
+    pull_request_review: true
+    commit_review: false
+    issues: true
+    comment_commands: true
+    workflow_autofix: true
+    summary: true
+    live_log: true
+    review_comments: true
+    describe: false
+
+  # GitHub capabilities. Separate from OpenCode's tool permission ruleset.
+  permissions:
+    comment: allow
+    push_pr_branch: allow
+    push_default_branch: deny
+    force_push: deny
+    manage_branches: allow
+    manage_issues: allow
+    manage_pull_requests: allow
+    merge_pull_requests: ask
+    merge_protected: deny
+    manage_repository: ask
+    edit_workflows: deny
+    run_commands: allow
+    read_secrets: deny
+
+  model:
+    id: free-pi/glm-5.3-flash
+    reasoning: medium
+    tasks:
+      review: free-pi/glm-5.3-flash
+      autofix: free-pi/glm-5.3-flash
+      issues: free-pi/glm-5.3-flash
+
+  review:
+    # Default: post comments with ```suggestion blocks the author accepts.
+    # The bot never approving, never requesting changes, never pushing here.
+    on_findings: comment
+    approve_when_clean: false
+    min_severity: low
+    max_comments: 20
+    suggestions: true
+    max_file_kb: 512
+    max_diff_kb: 256
+    draft: false
+    exclude:
+      - "**/*.lock"
+      - "**/*.snap"
+      - "**/dist/**"
+      - "**/node_modules/**"
+    instructions: |
+      This is a TypeScript/Effect codebase. Prefer Effect idioms over raw promises
+      when the surrounding file already uses them. Flag any direct mutation of
+      shared state. Do not comment on formatting a formatter would fix.
+
+  commands:
+    prefix: /bot
+    min_permission: write
+    enabled:
+      - review
+      - fix
+      - explain
+      - test
+      - docs
+      - describe
+      - triage
+      - answer
+      - merge
+      - close
+      - reopen
+      - label
+      - assign
+      - implement
+      - help
+    admins:
+      - eduardo191-star
+
+  autofix:
+    on_failure: true
+    max_files: 8
+    open_pr: true
+    branch_prefix: opencode/autofix-
+    rerun: false
+
+  secrets:
+    # Environment variable -> secret name. The action exports them before the run.
+    env:
+      FREEPI_JWT: FREEPI_JWT
+    providers:
+      free-pi:
+        token_env: FREEPI_JWT
+
+# Forwarded verbatim to OPENCODE_CONFIG_CONTENT.
+opencode:
+  update: disable
+  share: disabled
+  snapshots: true
+  automations: false
+
+  permissions:
+    - action: read
+      resource: "**"
+      effect: allow
+    - action: glob
+      resource: "**"
+      effect: allow
+    - action: grep
+      resource: "**"
+      effect: allow
+    - action: read
+      resource: "**/*.env"
+      effect: deny
+    - action: read
+      resource: "**/*.pem"
+      effect: deny
+    - action: read
+      resource: "**/*.key"
+      effect: deny
+
+  compaction:
+    auto: true
+    buffer: 20%
+
+  tool_output:
+    max_lines: 2000
+    max_bytes: 51200
+
+  watcher:
+    ignore:
+      - "**/node_modules/**"
+      - "**/.git/objects/**"
+      - "**/dist/**"
+
+  agents:
+    reviewer:
+      description: Reviews pull requests. Read-only by contract.
+      mode: subagent
+      system: |
+        You review diffs. You never modify the checkout. You report defects that
+        the surrounding code proves, with a concrete suggestion for each.
+
+  skills:
+    - prompts
+
+  references:
+    docs:
+      path: prompts
+      description: Repository prompts and conventions.
