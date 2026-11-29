@@ -10,21 +10,34 @@ version: 1
 
 bot:
   name: opencode
+  # The mentions that wake the bot. `@opencode` and `@bot` are enough to type;
+  # the app slug is there because GitHub autocompletes it.
+  aliases: ["@bot", "opencode-actions-bot"]
   emoji: 🤖
   base_branch: main
   write: true
   protected_branches: [main, master, "release/*"]
+  # An issue becomes a branch under this prefix, separate from autofix's own.
+  work_branch_prefix: opencode/
+  # The bot's commits and draft pull requests must not start this repository's
+  # workflows: the run history is for changes a person asked for.
+  ci_on_bot_commits: false
 
   features:
     pull_request_review: true
-    commit_review: false
+    commit_review: true
     issues: true
     comment_commands: true
     workflow_autofix: true
     summary: true
     live_log: true
     review_comments: true
-    describe: false
+    # PR titles and descriptions are written from the diff, which is what makes
+    # an issue-driven pull request readable before anyone opens it.
+    describe: true
+    # A push is not a review request: the reviewer answers pull requests, and a
+    # comment per commit was noise. The worker does not route pushes either.
+    commit_review: false
 
   # GitHub capabilities. Separate from OpenCode's tool permission ruleset.
   permissions:
@@ -35,9 +48,14 @@ bot:
     manage_branches: allow
     manage_issues: allow
     manage_pull_requests: allow
-    merge_pull_requests: ask
-    merge_protected: deny
-    manage_repository: ask
+    # `ask` cannot work in CI: nobody answers the prompt, so the command is
+    # refused. `/bot merge` is the Copilot flow's last step, so it is allowed.
+    merge_pull_requests: allow
+    # Merging into `main` IS merging into a protected branch; the gate above is
+    # the one that decides, and conflicts are resolved before the retry.
+    merge_protected: allow
+    # The bot never touches repository settings; nothing would call this.
+    manage_repository: deny
     edit_workflows: deny
     run_commands: allow
     read_secrets: deny
@@ -94,6 +112,10 @@ bot:
       - label
       - assign
       - implement
+      - continue
+      - rebase
+      - sync
+      - stop
       - help
     admins:
       - eduardo191-star
