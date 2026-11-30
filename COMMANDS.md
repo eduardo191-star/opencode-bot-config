@@ -5,8 +5,8 @@ responde cuando escribes `/` en un comentario. Si cambias la configuración,
 vuelve a generarlo:
 
 ```bash
-node <opencode-actions>/dist/cli.js --mode commands \
-  --config-file opencode-actions.yml > COMMANDS.md
+npm install -g @eduardo191labs/opencode-actions@latest
+opencode-actions --mode commands --config-file opencode-actions.yml
 ```
 
 El workflow [`.github/workflows/commands.yml`](.github/workflows/commands.yml)

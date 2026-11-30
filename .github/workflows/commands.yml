@@ -44,14 +44,15 @@ jobs:
           # The header is kept in a checked-in file rather than generated, so the
           # explanation of how to run this by hand lives with the output without
           # the generator having to know about it.
-          # 20 lines: through the `---` separator, so the body starts at the
-          # heading the generator emits.
-          head -n 20 COMMANDS.md > /tmp/header.md
+          # Everything above the first `###` heading, which is where the
+          # generator starts. Taken by marker rather than by line count, so
+          # editing the header does not silently truncate it.
+          awk '/^### Commands/{exit} {print}' COMMANDS.md > /tmp/header.md
 
           opencode-actions --mode commands \
             --config-file opencode-actions.yml > /tmp/body.md 2>/dev/null
 
-          { cat /tmp/header.md; echo; cat /tmp/body.md; } > COMMANDS.md
+          cat /tmp/header.md /tmp/body.md > COMMANDS.md
 
       - name: Commit if it changed
         run: |
