@@ -45,9 +45,20 @@ jobs:
           # behind, which predated `--mode commands`, and the flag was rejected
           # as unknown. Asking for the version number first, then installing that
           # exact version, is a different URL and so a different cache entry.
+          #
+          # Installed into its own prefix and run as `node <cli.js>`, the way the
+          # action does it. The global bin is a symlink, and how a linked `bin`
+          # behaves depends on whether npm preserved the shebang — this package
+          # shipped one release whose CLI had none, and the global entry point
+          # then failed to parse while the action ran fine. The absolute path has
+          # no such dependency.
           version="$(npm view @eduardo191labs/opencode-actions version)"
           echo "Installing @eduardo191labs/opencode-actions@${version}"
-          npm install -g "@eduardo191labs/opencode-actions@${version}" --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/opencode-actions" \
+            "@eduardo191labs/opencode-actions@${version}" --no-audit --no-fund --prefer-online
+
+          CLI="$RUNNER_TEMP/opencode-actions/node_modules/@eduardo191labs/opencode-actions/dist/cli.js"
+          [ -f "$CLI" ] || { echo "::error::the installed package has no $CLI"; exit 1; }
 
           # Everything above the first `###` heading, which is where the
           # generator starts. Taken by marker rather than by line count, so
@@ -56,7 +67,7 @@ jobs:
 
           # stderr is kept on disk and printed on failure: `2>/dev/null` here
           # turned a rejected flag into a bare "exit code 2" with no reason.
-          if ! opencode-actions --mode commands --config-file opencode-actions.yml > body.md 2> generate.err; then
+          if ! node "$CLI" --mode commands --config-file opencode-actions.yml > body.md 2> generate.err; then
             cat generate.err
             exit 1
           fi
@@ -68,6 +79,7 @@ jobs:
           fi
 
           cat header.md body.md > COMMANDS.md
+          echo "COMMANDS.md regenerated from $(grep -c '' COMMANDS.md) lines"
           rm -f header.md body.md generate.err
 
       - name: Commit if it changed
