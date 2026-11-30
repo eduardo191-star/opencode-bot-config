@@ -39,20 +39,36 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          npm install -g @eduardo191labs/opencode-actions@latest --no-audit --no-fund
 
-          # The header is kept in a checked-in file rather than generated, so the
-          # explanation of how to run this by hand lives with the output without
-          # the generator having to know about it.
+          # Not `@latest`. That is a floating dist-tag, and the registry CDN
+          # serves it from cache: this job once installed a release two versions
+          # behind, which predated `--mode commands`, and the flag was rejected
+          # as unknown. Asking for the version number first, then installing that
+          # exact version, is a different URL and so a different cache entry.
+          version="$(npm view @eduardo191labs/opencode-actions version)"
+          echo "Installing @eduardo191labs/opencode-actions@${version}"
+          npm install -g "@eduardo191labs/opencode-actions@${version}" --no-audit --no-fund
+
           # Everything above the first `###` heading, which is where the
           # generator starts. Taken by marker rather than by line count, so
           # editing the header does not silently truncate it.
-          awk '/^### Commands/{exit} {print}' COMMANDS.md > /tmp/header.md
+          awk '/^### Commands/{exit} {print}' COMMANDS.md > header.md
 
-          opencode-actions --mode commands \
-            --config-file opencode-actions.yml > /tmp/body.md 2>/dev/null
+          # stderr is kept on disk and printed on failure: `2>/dev/null` here
+          # turned a rejected flag into a bare "exit code 2" with no reason.
+          if ! opencode-actions --mode commands --config-file opencode-actions.yml > body.md 2> generate.err; then
+            cat generate.err
+            exit 1
+          fi
 
-          cat /tmp/header.md /tmp/body.md > COMMANDS.md
+          if [ ! -s body.md ]; then
+            echo "::error::the generator produced no output"
+            cat generate.err
+            exit 1
+          fi
+
+          cat header.md body.md > COMMANDS.md
+          rm -f header.md body.md generate.err
 
       - name: Commit if it changed
         run: |
