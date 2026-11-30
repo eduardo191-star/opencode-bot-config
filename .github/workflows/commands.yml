@@ -1,0 +1,67 @@
+name: Commands
+
+# The command list is generated, not written: it comes from the same code that
+# answers a bare `/` in a comment, so the file cannot describe a command the bot
+# no longer has. Regenerating it here is the only maintenance it needs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "opencode-actions.yml"
+      - ".github/workflows/commands.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: commands-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regenerate:
+    name: Regenerate COMMANDS.md
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A push made with the default token does not start another workflow,
+          # which is what keeps this from looping back onto itself.
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          npm install -g @eduardo191labs/opencode-actions@latest --no-audit --no-fund
+
+          # The header is kept in a checked-in file rather than generated, so the
+          # explanation of how to run this by hand lives with the output without
+          # the generator having to know about it.
+          # 20 lines: through the `---` separator, so the body starts at the
+          # heading the generator emits.
+          head -n 20 COMMANDS.md > /tmp/header.md
+
+          opencode-actions --mode commands \
+            --config-file opencode-actions.yml > /tmp/body.md 2>/dev/null
+
+          { cat /tmp/header.md; echo; cat /tmp/body.md; } > COMMANDS.md
+
+      - name: Commit if it changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- COMMANDS.md; then
+            echo "COMMANDS.md is up to date"
+            exit 0
+          fi
+          git config user.name "opencode[bot]"
+          git config user.email "opencode-bot@users.noreply.github.com"
+          git add COMMANDS.md
+          git commit -m "docs: regenerate COMMANDS.md from opencode-actions.yml [skip ci]"
+          git push

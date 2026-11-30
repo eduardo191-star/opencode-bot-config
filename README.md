@@ -11,6 +11,24 @@ not require touching the code under review.
 | File | Purpose |
 |---|---|
 | `opencode-actions.yml` | Everything the bot reads: features, permissions, models, review rules, commands, secrets. |
+| [`COMMANDS.md`](COMMANDS.md) | Every command the bot answers, generated from the config above. Start here. |
+
+## Using the bot
+
+Write a command in a comment on any issue or pull request:
+
+```
+/bot fix the null check in loader.ts
+/bot review @free-pi/deepseek-v4.1-flash#high
+/bot implement
+```
+
+Typing `/` alone, or mentioning the bot with nothing after it, returns the full
+list. [`COMMANDS.md`](COMMANDS.md) has the same list with what each command does.
+
+GitHub does not let an app add entries to the `/` menu itself — that menu is
+reserved for GitHub's own commands — so the list lives in the repository rather
+than in the composer.
 
 ## Secrets
 
