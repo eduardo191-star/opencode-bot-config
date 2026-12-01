@@ -71,4 +71,4 @@ Choose a model for one request by naming it in the message:
 --model free-pi/deepseek-v4.1-flash   # only the model
 ```
 
-Configured: `free-pi/deepseek-v4.1-flash#max`.
+Configured: `free-pi/glm-5.3-flash#max`.
