@@ -98,15 +98,15 @@ bot:
   model:
     # The free-pi plugin maps reasoning levels to model variants, so the
     # effective model string is "provider/model#variant".
-    id: free-pi/deepseek-v4.1-flash#max
+    id: free-pi/glm-5.3-flash#max
     reasoning: max
     tasks:
-      review: free-pi/deepseek-v4.1-flash#max
-      autofix: free-pi/deepseek-v4.1-flash#max
-      issues: free-pi/deepseek-v4.1-flash#max
-      commands: free-pi/deepseek-v4.1-flash#max
-      describe: free-pi/deepseek-v4.1-flash#max
-      implement: free-pi/deepseek-v4.1-flash#max
+      review: free-pi/glm-5.3-flash#max
+      autofix: free-pi/glm-5.3-flash#max
+      issues: free-pi/glm-5.3-flash#max
+      commands: free-pi/glm-5.3-flash#max
+      describe: free-pi/glm-5.3-flash#max
+      implement: free-pi/glm-5.3-flash#max
 
   review:
     # Default: post comments with ```suggestion blocks the author accepts.
