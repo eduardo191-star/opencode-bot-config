@@ -158,6 +158,9 @@ opencode:
   share: disabled
   snapshots: true
   automations: false
+  # Interactive provider picker: unusable in an unattended run. `webfetch`
+  # remains available for documentation and URLs.
+  websearch: false
 
   permissions:
     - action: read
