@@ -25,7 +25,7 @@ Write `/bot <command>` in a comment, or mention the bot. Examples:
 
 ```
 /bot fix the null check in loader.ts
-/bot review @free-pi/deepseek-v4.1-flash#high
+/bot review @free-pi/glm-5.3-flash#high
 /bot implement   # on an issue: branch, PR, commits
 ```
 
@@ -66,9 +66,9 @@ Write `/bot <command>` in a comment, or mention the bot. Examples:
 Choose a model for one request by naming it in the message:
 
 ```
-@free-pi/deepseek-v4.1-flash#high     # a model and a reasoning level
+@free-pi/glm-5.3-flash#high     # a model and a reasoning level
 --reasoning low                       # only the level
---model free-pi/deepseek-v4.1-flash   # only the model
+--model free-pi/glm-5.3-flash   # only the model
 ```
 
 Configured: `free-pi/glm-5.3-flash#max`.
