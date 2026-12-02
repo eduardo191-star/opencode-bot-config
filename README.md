@@ -2,9 +2,10 @@
 
 Configuration repository for the [opencode-actions](https://github.com/eduardo191-star/opencode-actions) bot.
 
-Keeping the configuration here means prompts, permissions and models are versioned
+Keeping the configuration here means permissions and models are versioned
 separately from the repositories the bot acts on: changing how the bot reviews does
-not require touching the code under review.
+not require touching the code under review. Agent prompts, instructions and skills
+are not configured here: they belong to OpenCode.
 
 ## Files
 
@@ -52,7 +53,7 @@ bot:       # GitHub behaviour
   permissions: { push_pr_branch: allow }   # GitHub capability
   review: { on_findings: comment }         # comment only, with suggestions
 
-opencode:  # forwarded verbatim to OpenCode
+opencode:  # forwarded to OpenCode (prompts, instructions and skills stay out)
   permissions:                             # OpenCode tool ruleset
     - { action: read, resource: "**", effect: allow }
   compaction: { auto: true }

@@ -2,7 +2,8 @@
 #
 # Two layers:
 #   bot      — GitHub behaviour: features, permissions, models, review rules.
-#   opencode — forwarded verbatim to OpenCode; every upstream option works.
+#   opencode — forwarded to OpenCode. Agent prompts, instructions, skills and
+#              references are not forwarded: those belong to OpenCode.
 #
 # Schema: https://github.com/eduardo191-star/opencode-actions/blob/main/schemas/opencode-actions.schema.json
 
@@ -23,24 +24,6 @@ bot:
     implement: build
     autofix: build
     commands: build
-  # Appended to every agent's standing instructions. The generated prompt already
-  # describes the job; this is what this repository knows about its own work.
-  system_prompt: |
-    This repository is a reverse-engineering project. Its material is firmware
-    images, Android boot chains, TrustZone/KeyMint trustlets, ELF and .bin blobs.
-    Treat the binary as the source of truth: dump it, disassemble it, read the
-    bytes, and name the offset or call that proves a conclusion.
-
-    The tools for that work are expected to be installed, not asked about: qemu
-    (user and system mode), gdb and gdb-multiarch, ghidra headless and pyghidra,
-    binwalk, objdump, readelf, strings, xxd, unzip, 7z, python3 with pycryptodome.
-    Install whatever else the task needs. Do not report a missing tool as a
-    blocker unless every install path has been tried.
-
-    When the task says decrypt or extract, the deliverable is the decrypted file
-    in the working tree, not an explanation of the scheme. When it says analyse,
-    the deliverable names the addresses and the function. Run the checks that
-    exist in the repository before you call the work done.
   emoji: 🤖
   # Deliberately absent. The base is the repository's own default branch, read
   # from GitHub: pinning `main` here made every repository whose default is
@@ -124,10 +107,6 @@ bot:
       - "**/*.snap"
       - "**/dist/**"
       - "**/node_modules/**"
-    instructions: |
-      This is a TypeScript/Effect codebase. Prefer Effect idioms over raw promises
-      when the surrounding file already uses them. Flag any direct mutation of
-      shared state. Do not comment on formatting a formatter would fix.
 
   commands:
     prefix: /bot
@@ -213,19 +192,3 @@ opencode:
       - "**/node_modules/**"
       - "**/.git/objects/**"
       - "**/dist/**"
-
-  agents:
-    reviewer:
-      description: Reviews pull requests. Read-only by contract.
-      mode: subagent
-      system: |
-        You review diffs. You never modify the checkout. You report defects that
-        the surrounding code proves, with a concrete suggestion for each.
-
-  skills:
-    - prompts
-
-  references:
-    docs:
-      path: prompts
-      description: Repository prompts and conventions.
